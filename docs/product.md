@@ -102,6 +102,8 @@ Exact rules: [specs/web-ui.md](specs/web-ui.md)
 
 On a Synology NAS, each user's Synology Photos library is the `Photos` folder in their home folder, and the phone app uploads into `Photos/MobileBackup`. Phorga finds these users by itself when the NAS folder `homes` is available to it, and lists them at the top of the configuration page. Tick the users whose phone uploads should be sorted and click "Add selected users". Each one gets a ready-made profile: every night, new files in `MobileBackup` are moved into `Photos/<year>/<month>`. Photos that are already there with the same name and capture date stay where they are. The profile starts as a dry run. Check the log or status page, then switch dry run off and save.
 
+Synology Photos does not notice files that a container writes. When Phorga runs on the NAS, a small scheduled task in DSM tells Synology Photos to index them after each run. The [setup guide](../README.md#c-set-phorga-up) shows how to create it.
+
 Users who already have a profile are marked as set up. A user whose home folder Phorga may not read is marked "no access", which means the container's user lacks permission for it.
 
 Exact rules: [specs/synology.md](specs/synology.md)

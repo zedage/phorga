@@ -26,7 +26,7 @@ func TestHelpPageInEveryLanguage(t *testing.T) {
 			t.Fatalf("%s: status %d", lang, resp.Code)
 		}
 		body := html.UnescapeString(resp.Body.String())
-		for _, want := range []string{heading, ComposeSynology, ComposeOther, "PHORGA_WEB_UI_PASSWORD", `id="synology"`, `id="other"`, `id="setup"`, `id="remote"`, `id="trouble"`} {
+		for _, want := range []string{heading, ComposeSynology, ComposeOther, "PHORGA_WEB_UI_PASSWORD", "synofoto-bin-index-tool -t basic", `id="synology"`, `id="other"`, `id="setup"`, `id="remote"`, `id="trouble"`} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s: help page lacks %q", lang, want)
 			}

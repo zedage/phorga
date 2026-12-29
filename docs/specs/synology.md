@@ -52,7 +52,7 @@ The profile MUST pass validation (CFG-002). A user counts as already set up when
 
 **Code:** `internal/synology/synology.go`, `internal/webui/edit.go`
 **Tests:** `internal/synology/synology_test.go#TestProfileMovesMobileBackupIntoPhotosAsDryRun`, `internal/synology/synology_test.go#TestConfigured`, `internal/webui/edit_test.go#TestAddUsersCreatesProfiles`
-**Notes:** `move` within the same folder tree is a rename, so it needs no extra space; the dry run start lets the user check the log first. Whether the Synology Photos mobile app uploads a file again after Phorga moved it out of `MobileBackup` has not been verified on a real NAS.
+**Notes:** `move` within the same folder tree is a rename, so it needs no extra space; the dry run start lets the user check the log first. Whether the Synology Photos mobile app uploads a file again after Phorga moved it out of `MobileBackup` has not been verified on a real NAS. Synology Photos does not notice files written from a container. Tested on a real NAS on 2026-12-29 in the shared space: `cp`, `mv` and hard links from a container were all missed, even with the same path inside the container as on the NAS. Directly on the NAS, `cp` and `mv` were noticed and hard links were not. `synofoto-bin-index-tool -t basic -i <folder>`, run as root on the NAS, indexed all of them. The tool is outside the container, so Phorga cannot call it; the setup guide (WEB-022) describes a DSM task instead. Not tested: the tool on a personal space, and whether Synology Photos drops the entry of a file that Phorga moved away.
 
 ### SYN-003 Pick users in the web UI
 **Status:** implemented

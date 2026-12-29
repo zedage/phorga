@@ -45,7 +45,10 @@
       <li><strong>Profil prüfen.</strong> Jeder Benutzer bekommt ein Profil, das jede Nacht um 03:00 neue Dateien aus <code>Photos/MobileBackup</code> nach <code>Photos/&lt;Jahr&gt;/&lt;Monat&gt;</code> verschiebt. Es startet als <strong>Probelauf</strong> (Dry-Run): Phorga schreibt nur ins Log, was es tun würde. Klicke auf das Profil, um die Uhrzeit oder die Ordnerstruktur zu ändern.</li>
       <li><strong>Speichern.</strong> Speichern schreibt die Konfigurationsdatei und plant die Jobs sofort ein. Ein Neustart ist nicht nötig.</li>
       <li><strong>Probelauf prüfen.</strong> Nach dem ersten Lauf zeigt die <a href="/ui/status">Statusseite</a>, wie viele Dateien verschoben würden, und das Container-Log nennt jede Datei (Container Manager → Container → phorga → Protokoll, oder <code>docker compose logs phorga</code>). Um es sofort zu testen, setze den Zeitplan auf <code>*/5 * * * *</code> (alle 5 Minuten) und danach wieder zurück.</li>
-      <li><strong>Probelauf ausschalten.</strong> Sieht das Log richtig aus, öffne das Profil, entferne den Haken bei <strong>Dry-Run</strong> und speichere. Ab dem nächsten Lauf verschiebt Phorga die Dateien. Synology Photos zeigt sie in den neuen Ordnern, sobald es sie indexiert hat. Prüfe nach dem ersten echten Lauf, dass die Synology-Photos-App auf dem Handy die verschobenen Fotos nicht erneut hochlädt.</li>
+      <li><strong>Probelauf ausschalten.</strong> Sieht das Log richtig aus, öffne das Profil, entferne den Haken bei <strong>Dry-Run</strong> und speichere. Ab dem nächsten Lauf verschiebt Phorga die Dateien. Prüfe nach dem ersten echten Lauf, dass die Synology-Photos-App auf dem Handy die verschobenen Fotos nicht erneut hochlädt.</li>
+      <li><strong>Auf einem Synology-NAS: Synology Photos indexieren lassen.</strong> Synology Photos bemerkt Dateien nicht, die ein Container schreibt. Erstelle eine Aufgabe, die sie nach jedem Lauf indexiert: Systemsteuerung → Aufgabenplaner → Erstellen → Geplante Aufgabe → Benutzerdefiniertes Skript. Name <code>phorga photos index</code>, Benutzer <code>root</code>, täglich zu einer Zeit, zu der Phorga fertig ist, z. B. 04:00. Trage diesen Befehl ein, eine Zeile pro Benutzer:
+        <pre class="code"><code>/var/packages/SynologyPhotos/target/usr/bin/synofoto-bin-index-tool -t basic -i /var/services/homes/alice/Photos</code></pre>
+        Für den gemeinsamen Bereich nimm <code>/volume1/photo</code> statt des Benutzerordners. Markiere die Aufgabe und klicke auf Ausführen, um sie zu testen. Bleib bei <code>-t basic</code>: Benutzer berichten, dass die Typen <code>reindex</code> und <code>basic_reindex</code> erkannte Personen entfernt haben. Synology dokumentiert dieses Werkzeug nicht; prüfe die Aufgabe daher nach einem Update von Synology Photos.</li>
       <li><strong>Optional: Duplikate finden.</strong> Füge unter „Dedup-Jobs“ einen Job hinzu, der Ordner vergleicht und Kopien desselben Fotos findet. Auch er startet als Probelauf, und er verschiebt Duplikate nur in einen Ordner deiner Wahl; er löscht nie etwas.</li>
     </ol>
   </div>
@@ -79,7 +82,7 @@
       <dt>Der Browser fragt immer wieder nach dem Passwort</dt>
       <dd>Jeder Benutzername geht; das Passwort muss genau <code>PHORGA_WEB_UI_PASSWORD</code> entsprechen. Nach einer Änderung muss der Container neu erstellt werden.</dd>
       <dt>Verschobene Fotos erscheinen nicht in Synology Photos</dt>
-      <dd>Synology Photos muss neue Ordner zuerst indexieren. Warte ein paar Minuten; erscheinen sie dann noch nicht, starte die Indexierung in den Einstellungen von Synology Photos neu.</dd>
+      <dd>Synology Photos bemerkt Dateien nicht, die ein Container auf dem NAS schreibt. Richte die Index-Aufgabe aus <a href="#setup">{{call .T "guide_toc_setup"}}</a> ein und prüfe, dass sie läuft, wenn Phorga fertig ist. Um es einmalig zu beheben, starte die Indexierung in den Einstellungen von Synology Photos neu.</dd>
     </dl>
   </div>
 </section>
