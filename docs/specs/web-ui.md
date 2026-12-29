@@ -371,14 +371,14 @@ The UI MUST reject requests other than `GET`, `HEAD` and `OPTIONS` that a browse
 Every UI page's top bar MUST link to `GET /ui/help` ("Help"). The setup hint shown while there are no jobs (CFG-009) MUST link there too. The help page MUST show, in the chosen language (WEB-005, English as fallback):
 1. **This installation:** the config file path and whether it exists, the Synology homes folder (CFG-010) with the number of Synology Photos users found or "not found" (SYN-001), whether a password is set (WEB-020), and the address the UI listens on
 2. the step-by-step guide for installing on a Synology NAS with Container Manager, and on another computer (Mac mini, NUC, server) that reaches the NAS over the network, each with its `docker-compose.yml`
-3. setting Phorga up in the UI: pick users, check the dry run, switch the dry run off
+3. setting Phorga up in the UI: pick users, check the dry run, switch the dry run off, and on a Synology NAS create the DSM task that makes Synology Photos index the files (SYN-002)
 4. opening the UI from other devices: password, Synology reverse proxy with HTTPS, or the port on the home network
 5. troubleshooting
 
 The two `docker-compose.yml` examples MUST be the same in the help page and in the README's setup guide.
 
 - **WHEN** `/ui/help?lang=de` is requested
-  **THEN** the German guide is shown with both compose examples, and the top bar marks "Hilfe" as the current page
+  **THEN** the German guide is shown with both compose examples and the command of the index task, and the top bar marks "Hilfe" as the current page
 - **WHEN** no password is set and the homes folder holds two users
   **THEN** "This installation" says the password is off and that 2 users were found
 - **WHEN** the README is compared with the help page

@@ -45,7 +45,10 @@
       <li><strong>Check the profile.</strong> Each user gets a profile that moves new files from <code>Photos/MobileBackup</code> into <code>Photos/&lt;year&gt;/&lt;month&gt;</code> every night at 03:00. It starts as a <strong>dry run</strong>: Phorga only writes to its log what it would do. Click the profile to change the time or the folder structure.</li>
       <li><strong>Save.</strong> Saving writes the config file and schedules the jobs at once. No restart is needed.</li>
       <li><strong>Check the dry run.</strong> After the first run, the <a href="/ui/status">status page</a> shows how many files would be moved, and the container log lists each file (Container Manager → Container → phorga → Log, or <code>docker compose logs phorga</code>). To try it right away, set the schedule to <code>*/5 * * * *</code> (every 5 minutes) and set it back afterwards.</li>
-      <li><strong>Switch the dry run off.</strong> When the log looks right, open the profile, untick <strong>Dry run</strong> and save. From the next run on, Phorga moves the files. Synology Photos shows them in their new folders once it has indexed them. After the first real run, check that the Synology Photos app on the phone does not upload the moved photos again.</li>
+      <li><strong>Switch the dry run off.</strong> When the log looks right, open the profile, untick <strong>Dry run</strong> and save. From the next run on, Phorga moves the files. After the first real run, check that the Synology Photos app on the phone does not upload the moved photos again.</li>
+      <li><strong>On a Synology NAS: let Synology Photos index the files.</strong> Synology Photos does not notice files that a container writes. Create a task that indexes them after each run: Control Panel → Task Scheduler → Create → Scheduled Task → User-defined script. Name <code>phorga photos index</code>, user <code>root</code>, every day at a time when Phorga is done, e.g. 04:00. Enter this command, with one line per user:
+        <pre class="code"><code>/var/packages/SynologyPhotos/target/usr/bin/synofoto-bin-index-tool -t basic -i /var/services/homes/alice/Photos</code></pre>
+        For the shared space, use <code>/volume1/photo</code> instead of the user's folder. Select the task and click Run to try it. Keep <code>-t basic</code>: users report that the types <code>reindex</code> and <code>basic_reindex</code> removed recognized people. Synology does not document this tool, so check the task after an update of Synology Photos.</li>
       <li><strong>Optional: find duplicates.</strong> Under “Duplicate detection jobs”, add a job that compares folders and finds copies of the same photo. It also starts as a dry run, and it only ever moves duplicates to a folder you choose; it never deletes anything.</li>
     </ol>
   </div>
@@ -79,7 +82,7 @@
       <dt>The browser keeps asking for the password</dt>
       <dd>Any user name works; the password must match <code>PHORGA_WEB_UI_PASSWORD</code> exactly. After changing it, the container must be recreated.</dd>
       <dt>Moved photos do not show up in Synology Photos</dt>
-      <dd>Synology Photos has to index new folders first. Wait a few minutes; if they still do not appear, start indexing again in the Synology Photos settings.</dd>
+      <dd>Synology Photos does not notice files that a container on the NAS writes. Set up the index task from <a href="#setup">{{call .T "guide_toc_setup"}}</a>, and check that it runs after Phorga is done. To fix it once, start indexing again in the Synology Photos settings.</dd>
     </dl>
   </div>
 </section>

@@ -45,7 +45,10 @@
       <li><strong>Controlla il profilo.</strong> Ogni utente riceve un profilo che ogni notte alle 03:00 sposta i nuovi file da <code>Photos/MobileBackup</code> a <code>Photos/&lt;anno&gt;/&lt;mese&gt;</code>. Parte come <strong>prova</strong> (dry run): Phorga scrive nel log solo cosa farebbe. Fai clic sul profilo per cambiare l'orario o la struttura delle cartelle.</li>
       <li><strong>Salva.</strong> Il salvataggio scrive il file di configurazione e pianifica subito i job. Non serve riavviare.</li>
       <li><strong>Controlla la prova.</strong> Dopo la prima esecuzione, la <a href="/ui/status">pagina di stato</a> mostra quanti file verrebbero spostati, e il log del container elenca ogni file (Container Manager → Container → phorga → Registro, oppure <code>docker compose logs phorga</code>). Per provarlo subito, imposta la pianificazione su <code>*/5 * * * *</code> (ogni 5 minuti) e poi rimettila com'era.</li>
-      <li><strong>Disattiva la prova.</strong> Se il log è corretto, apri il profilo, togli la spunta da <strong>Dry run</strong> e salva. Dalla prossima esecuzione Phorga sposta i file. Synology Photos li mostra nelle nuove cartelle dopo averli indicizzati. Dopo la prima esecuzione reale, verifica che l'app Synology Photos sul telefono non carichi di nuovo le foto spostate.</li>
+      <li><strong>Disattiva la prova.</strong> Se il log è corretto, apri il profilo, togli la spunta da <strong>Dry run</strong> e salva. Dalla prossima esecuzione Phorga sposta i file. Dopo la prima esecuzione reale, verifica che l'app Synology Photos sul telefono non carichi di nuovo le foto spostate.</li>
+      <li><strong>Su un NAS Synology: fai indicizzare i file a Synology Photos.</strong> Synology Photos non si accorge dei file scritti da un container. Crea un'attività che li indicizzi dopo ogni esecuzione: Pannello di controllo → Utilità di pianificazione → Crea → Attività pianificata → Script definito dall'utente. Nome <code>phorga photos index</code>, utente <code>root</code>, ogni giorno a un'ora in cui Phorga ha finito, ad es. 04:00. Inserisci questo comando, una riga per utente:
+        <pre class="code"><code>/var/packages/SynologyPhotos/target/usr/bin/synofoto-bin-index-tool -t basic -i /var/services/homes/alice/Photos</code></pre>
+        Per lo spazio condiviso usa <code>/volume1/photo</code> al posto della cartella dell'utente. Seleziona l'attività e fai clic su Esegui per provarla. Mantieni <code>-t basic</code>: alcuni utenti segnalano che i tipi <code>reindex</code> e <code>basic_reindex</code> hanno rimosso le persone riconosciute. Synology non documenta questo strumento, quindi controlla l'attività dopo un aggiornamento di Synology Photos.</li>
       <li><strong>Facoltativo: trova i duplicati.</strong> In “Job rilevamento duplicati” aggiungi un job che confronta cartelle e trova copie della stessa foto. Anche questo parte come prova e sposta i duplicati solo in una cartella a tua scelta; non cancella mai nulla.</li>
     </ol>
   </div>
@@ -79,7 +82,7 @@
       <dt>Il browser chiede continuamente la password</dt>
       <dd>Va bene qualsiasi nome utente; la password deve corrispondere esattamente a <code>PHORGA_WEB_UI_PASSWORD</code>. Dopo averla cambiata, il container va ricreato.</dd>
       <dt>Le foto spostate non compaiono in Synology Photos</dt>
-      <dd>Synology Photos deve prima indicizzare le nuove cartelle. Attendi qualche minuto; se non compaiono ancora, riavvia l'indicizzazione nelle impostazioni di Synology Photos.</dd>
+      <dd>Synology Photos non si accorge dei file scritti da un container sul NAS. Crea l'attività di indicizzazione descritta in <a href="#setup">{{call .T "guide_toc_setup"}}</a> e controlla che parta quando Phorga ha finito. Per risolvere una volta sola, riavvia l'indicizzazione nelle impostazioni di Synology Photos.</dd>
     </dl>
   </div>
 </section>

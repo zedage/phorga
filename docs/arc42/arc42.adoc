@@ -426,6 +426,7 @@ app --> ntfy : HTTP POST
 * Mount the common parent of source and target once (e.g. `/volume1/photos`) to get same-volume moves; Linux refuses hard links across mount points (ORG-025).
 * Config mount: the folder `/config`, writable by Phorga's user, so the web UI can create and replace `config.yaml` atomically. A file mounted on its own cannot be replaced (EBUSY). The file may be missing at first (setup mode, CFG-009).
 * Synology Photos users (optional): mount `/volume1/homes` at `/homes`. Phorga's user needs read access to the home folders it should list, and write access to the ones it organizes.
+* Synology Photos index (when Phorga runs on the NAS): a DSM task outside the container runs `synofoto-bin-index-tool -t basic` after the Phorga jobs, because Synology Photos does not notice files written from a container (SYN-002, README › Setup guide).
 * Timezone via `TZ` environment variable.
 * Web UI: the image sets `PHORGA_WEB_UI_ADDR=0.0.0.0:8080`, so the UI listens on all interfaces inside the container; the port mapping decides who can reach it (`127.0.0.1:8080:8080` publishes it on the host loopback only). It always starts while there are no jobs. Other devices reach it through a reverse proxy on the host, on a Synology the DSM reverse proxy (HTTPS, e.g. port 8443 → `localhost:8080`). `PHORGA_WEB_UI_PASSWORD` turns on HTTP Basic auth for every request (WEB-020, ADR-0023).
 
@@ -569,6 +570,10 @@ Decisions are recorded as ADRs in link:../decisions/README.md[docs/decisions]. T
 | Access to all home folders
 | Listing and organizing Synology Photos users means Phorga's user must read (and, for `move`, write) other users' home folders, a wider permission than a single photo share
 | The UI marks users it cannot read as "no access" instead of failing. Mounting `/homes` is optional; users can mount single `Photos` folders instead.
+
+| Synology Photos misses files from containers
+| Organized photos stay invisible in Synology Photos until they are indexed. The DSM task that does this uses a tool Synology does not document, so an update may break it.
+| The setup guide describes the task and says to check it after updates (SYN-002). Starting indexing again in the Synology Photos settings always remains possible.
 
 | Settings change while a job runs
 | After a save, a running job keeps its old settings until it ends
